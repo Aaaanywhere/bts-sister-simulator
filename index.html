@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>韩娱嫂子模拟器 · BTS 防弹少年团定向版</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#8B5CF6;--primary-dark:#6D28D9;--primary-light:#A78BFA;
+  --bg:#0D0B14;--bg2:#151222;--bg3:#1E1A2E;--surface:#251F35;
+  --text:#E2D9F3;--text-dim:#9A8FB8;--text-muted:#6B5B8A;
+  --accent:#C4B5FD;--gold:#F59E0B;--danger:#EF4444;--success:#10B981;
+  --border:#2E2550;--glow:0 0 20px rgba(139,92,246,0.3);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Noto Sans SC','Noto Sans KR',sans-serif;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:all .2s}
+input,select,textarea{font-family:inherit;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,92,246,0.2)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--surface);border-radius:3px}
+
+/* ===== SCREENS ===== */
+.screen{display:none;flex-direction:column;height:100vh;width:100vw;overflow:hidden}
+.screen.active{display:flex}
+
+/* ===== TITLE SCREEN ===== */
+#title-screen{background:linear-gradient(180deg,rgba(13,11,20,0.7) 0%,rgba(13,11,20,0.9) 100%),url('https://www.coze.cn/s/-U_QjNiQzqI/') center/cover no-repeat;align-items:center;justify-content:center;text-align:center}
+.title-main{font-size:clamp(2rem,8vw,4.5rem);font-weight:700;background:linear-gradient(135deg,#C4B5FD,#8B5CF6,#E879F9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:none;letter-spacing:2px;line-height:1.2;animation:titleGlow 3s ease-in-out infinite alternate}
+.title-sub{font-size:clamp(0.8rem,3vw,1.3rem);color:var(--accent);margin-top:8px;font-weight:300;letter-spacing:4px;opacity:.9}
+.title-deco{width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--primary),transparent);margin:20px auto}
+.title-start-btn{margin-top:40px;padding:14px 48px;font-size:1.1rem;font-weight:500;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:50px;box-shadow:0 4px 30px rgba(139,92,246,0.4);letter-spacing:3px;animation:btnPulse 2s infinite}
+.title-start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 40px rgba(139,92,246,0.6)}
+.title-footer{position:absolute;bottom:20px;font-size:.75rem;color:var(--text-muted)}
+@keyframes titleGlow{from{filter:drop-shadow(0 0 10px rgba(139,92,246,0.3))}to{filter:drop-shadow(0 0 30px rgba(139,92,246,0.6))}}
+@keyframes btnPulse{0%,100%{box-shadow:0 4px 30px rgba(139,92,246,0.4)}50%{box-shadow:0 4px 50px rgba(139,92,246,0.7)}}
+
+/* ===== CREATE SCREEN ===== */
+#create-screen{background:var(--bg);overflow-y:auto}
+.create-header{padding:30px 20px 10px;text-align:center}
+.create-header h2{font-size:1.3rem;color:var(--accent);margin-bottom:4px}
+.create-header p{font-size:.8rem;color:var(--text-muted)}
+.create-body{padding:10px 20px 80px;max-width:600px;margin:0 auto}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.85rem;color:var(--text-dim);margin-bottom:6px;letter-spacing:1px}
+.field input,.field select{width:100%;font-size:.95rem;padding:10px 14px}
+.identity-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.identity-card{display:flex;flex-direction:column;padding:10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;background:var(--bg2);position:relative}
+.identity-card:hover{border-color:var(--primary-light);background:var(--bg3)}
+.identity-card.selected{border-color:var(--primary);background:rgba(139,92,246,0.15);box-shadow:0 0 15px rgba(139,92,246,0.2)}
+.identity-card input{position:absolute;opacity:0;width:0;height:0}
+.id-letter{font-size:.65rem;background:var(--primary);color:#fff;border-radius:4px;padding:1px 5px;width:fit-content;font-weight:700}
+.id-title{font-size:.85rem;font-weight:500;margin-top:4px;color:var(--text)}
+.id-desc{font-size:.7rem;color:var(--text-muted);margin-top:2px;line-height:1.4}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.member-card{display:flex;flex-direction:column;align-items:center;padding:12px 8px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;background:var(--bg2);position:relative}
+.member-card:hover{border-color:var(--primary-light);transform:translateY(-2px)}
+.member-card.selected{border-color:var(--gold);background:rgba(245,158,11,0.1);box-shadow:0 0 15px rgba(245,158,11,0.2)}
+.member-card input{position:absolute;opacity:0;width:0;height:0}
+.member-avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--border);margin-bottom:6px}
+.member-card.selected .member-avatar{border-color:var(--gold)}
+.member-name{font-size:.8rem;font-weight:500;text-align:center}
+.member-eng{font-size:.65rem;color:var(--text-muted)}
+.btn-confirm{margin-top:20px;padding:14px;width:100%;font-size:1rem;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:12px;letter-spacing:2px}
+
+/* ===== SETTINGS OVERLAY ===== */
+.settings-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.settings-overlay.active{display:flex}
+.settings-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.settings-box h3{font-size:1.1rem;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.settings-box h3 button{background:none;color:var(--text-muted);font-size:1.2rem}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-item label{font-size:.85rem;color:var(--text-dim)}
+.toggle{position:relative;width:44px;height:24px;background:var(--surface);border-radius:12px;cursor:pointer;transition:background .3s;flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .3s}
+.toggle.on::after{transform:translateX(20px)}
+.setting-desc{font-size:.7rem;color:var(--text-muted);margin-top:4px}
+.setting-input{width:100%;margin-top:8px;font-size:.85rem}
+.save-api-btn{margin-top:12px;padding:8px 16px;background:var(--primary);color:#fff;border-radius:8px;font-size:.85rem}
+
+/* ===== MAIN GAME SCREEN ===== */
+#game-screen{flex-direction:column;background:var(--bg)}
+
+/* TOP BAR */
+#top-bar{flex-shrink:0;background:linear-gradient(180deg,var(--bg2),transparent);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);backdrop-filter:blur(10px);position:relative;z-index:10}
+.attr-chip{display:flex;align-items:center;gap:3px;font-size:.7rem;padding:3px 8px;border-radius:20px;background:var(--surface);border:1px solid var(--border);white-space:nowrap}
+.attr-chip .attr-icon{font-size:.75rem}
+.attr-chip .attr-val{font-weight:600;color:var(--accent)}
+.attr-chip.danger{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3)}
+.attr-chip.danger .attr-val{color:var(--danger)}
+.attr-chip.warn{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2)}
+.attr-chip.warn .attr-val{color:var(--gold)}
+#week-info{margin-left:auto;font-size:.7rem;color:var(--text-muted);white-space:nowrap}
+#top-menu{display:flex;gap:4px;margin-left:4px}
+.top-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:4px 8px;border-radius:6px;font-size:.7rem;cursor:pointer;transition:all .2s}
+.top-btn:hover{background:var(--bg3);color:var(--text)}
+
+/* GAME SCENE */
+#game-scene{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#scene-bg{flex:1;overflow-y:auto;padding:16px 16px 120px;max-width:800px;margin:0 auto;width:100%}
+.scene-info{font-size:.72rem;color:var(--text-muted);text-align:center;margin-bottom:10px;letter-spacing:1px}
+.scene-info span{margin:0 6px}
+.char-display{display:flex;align-items:flex-end;justify-content:center;margin-bottom:16px;gap:16px;min-height:200px}
+.char-img{height:180px;border-radius:16px;object-fit:cover;box-shadow:var(--glow);transition:all .5s;max-width:160px}
+.char-img.flip{transform:scaleX(-1)}
+.char-name-plate{font-size:.8rem;color:var(--accent);text-align:center;font-weight:500}
+.narrative{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:.88rem;line-height:1.8;color:var(--text);margin-bottom:12px;white-space:pre-wrap;position:relative}
+.narrative::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--primary),var(--primary-light));border-radius:3px 0 0 3px}
+.dialogue-box{background:rgba(37,31,53,0.8);border:1px solid var(--primary);border-radius:12px;padding:14px 16px;margin-bottom:12px;backdrop-filter:blur(5px)}
+.dialogue-speaker{font-size:.75rem;color:var(--primary-light);font-weight:600;margin-bottom:4px;letter-spacing:1px}
+.dialogue-text{font-size:.88rem;line-height:1.8;color:var(--text);white-space:pre-wrap}
+.char-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.char-card h4{font-size:.9rem;color:var(--accent);margin-bottom:8px}
+.char-card .card-row{display:flex;gap:8px;margin-bottom:4px;font-size:.78rem}
+.char-card .card-label{color:var(--text-muted);width:70px;flex-shrink:0}
+.char-card .card-val{color:var(--text)}
+.char-card .card-section{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.char-card .card-section h5{font-size:.75rem;color:var(--primary-light);margin-bottom:4px}
+.char-card .card-section p{font-size:.78rem;color:var(--text-dim);line-height:1.6}
+
+/* OPTIONS */
+#options-area{padding:0 16px 16px;max-width:800px;margin:0 auto;width:100%;flex-shrink:0}
+.options-title{font-size:.7rem;color:var(--text-muted);margin-bottom:8px;letter-spacing:1px;text-align:center}
+.option-btn{display:block;width:100%;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);text-align:left;font-size:.85rem;margin-bottom:8px;transition:all .2s;position:relative;overflow:hidden}
+.option-btn:hover{background:var(--bg3);border-color:var(--primary);color:var(--accent)}
+.option-btn::before{content:attr(data-key);position:absolute;left:0;top:0;bottom:0;width:32px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:700;font-size:.75rem;border-radius:10px 0 0 10px}
+.option-btn{padding-left:42px}
+.ai-badge{display:inline-block;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;font-size:.6rem;padding:1px 6px;border-radius:10px;margin-left:6px;vertical-align:middle}
+
+/* ===== SAVE/LOAD OVERLAY ===== */
+.sl-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.sl-overlay.active{display:flex}
+.sl-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:20px;width:100%;max-width:500px;max-height:80vh;overflow-y:auto}
+.sl-box h3{font-size:1rem;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.sl-tabs{display:flex;gap:4px;margin-bottom:12px}
+.sl-tab{padding:6px 14px;border-radius:8px;font-size:.8rem;background:var(--surface);color:var(--text-dim);cursor:pointer;border:1px solid var(--border);transition:all .2s}
+.sl-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sl-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.sl-item:hover{border-color:var(--primary-light)}
+.sl-item.empty{color:var(--text-muted);text-align:center;font-size:.85rem}
+.sl-item .sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sl-item .sl-title{font-size:.85rem;font-weight:500;color:var(--text)}
+.sl-item .sl-meta{font-size:.72rem;color:var(--text-muted)}
+.sl-item .sl-bar{display:flex;gap:3px;margin-top:4px}
+.sl-item .sl-stat{font-size:.65rem;color:var(--text-dim)}
+.sl-btns{display:flex;gap:6px;margin-top:8px}
+.sl-btn{padding:5px 12px;border-radius:6px;font-size:.75rem;cursor:pointer;border:none;transition:all .2s}
+.sl-btn.save{background:var(--primary);color:#fff}
+.sl-btn.load{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.sl-btn.del{background:rgba(239,68,68,0.2);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+.sl-btn.export{background:rgba(245,158,11,0.2);color:var(--gold);border:1px solid rgba(245,158,11,0.3)}
+.sl-btn.import{background:rgba(16,185,129,0.2);color:var(--success);border:1px solid rgba(16,185,129,0.3)}
+.close-x{background:none;border:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer}
+.ai-log{background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:8px;padding:10px;margin-top:10px;font-size:.75rem;color:var(--text-dim);max-height:80px;overflow-y:auto}
+
+/* NPC Panel */
+.npc-panel{background:var(--bg2);border-top:1px solid var(--border);padding:10px 12px;display:flex;gap:6px;overflow-x:auto;flex-shrink:0}
+.npc-chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:.68rem;color:var(--text-dim);white-space:nowrap;cursor:pointer;transition:all .2s}
+.npc-chip:hover{border-color:var(--primary-light);color:var(--text)}
+.npc-chip.active{border-color:var(--primary);color:var(--accent);background:rgba(139,92,246,0.1)}
+.npc-detail{padding:12px;background:var(--bg2);border-top:1px solid var(--border);font-size:.78rem;line-height:1.7;color:var(--text-dim);flex-shrink:0;max-height:120px;overflow-y:auto}
+
+/* Notification */
+#notification{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--bg2);border:1px solid var(--primary);color:var(--text);padding:10px 20px;border-radius:10px;font-size:.85rem;z-index:2000;transition:transform .4s ease;pointer-events:none;white-space:nowrap}
+#notification.show{transform:translateX(-50%) translateY(0)}
+#notification.bad{background:rgba(239,68,68,0.15);border-color:var(--danger)}
+#notification.good{background:rgba(16,185,129,0.15);border-color:var(--success)}
+
+/* Loading */
+#loading-overlay{position:fixed;inset:0;background:rgba(13,11,20,0.9);display:none;align-items:center;justify-content:center;z-index:3000;flex-direction:column;gap:12px}
+#loading-overlay.active{display:flex}
+.loader{width:40px;height:40px;border:3px solid var(--surface);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}
+#loading-text{font-size:.85rem;color:var(--text-dim)}
+
+/* Ending Screen */
+#ending-screen{background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.ending-type{font-size:.8rem;letter-spacing:3px;color:var(--text-muted);margin-bottom:8px}
+.ending-title{font-size:clamp(1.5rem,6vw,3rem);font-weight:700;background:linear-gradient(135deg,#C4B5FD,#E879F9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:20px}
+.ending-text{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:600px;margin:0 auto 20px;text-align:left;font-size:.88rem;line-height:2;color:var(--text-dim);white-space:pre-wrap}
+.ending-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ending-btn{padding:12px 28px;border-radius:50px;font-size:.9rem;cursor:pointer;border:none;transition:all .2s}
+.ending-btn.restart{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.ending-btn.menu{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+
+/* Mobile adjustments */
+@media(max-width:480px){
+  .char-img{height:140px;max-width:120px}
+  .identity-grid{grid-template-columns:1fr}
+  .member-grid{grid-template-columns:repeat(2,1fr)}
+  #top-bar{gap:4px;padding:6px 8px}
+  .attr-chip{font-size:.65rem;padding:2px 6px}
+  .narrative,.dialogue-box{padding:12px 14px;font-size:.85rem}
+}
+
+/* AI Loading */
+.ai-loading{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:.75rem;color:var(--gold)}
+.ai-loading::before{content:'';width:12px;height:12px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+</style>
+</head>
+<body>
+
+<!-- ===== NOTIFICATION ===== -->
+<div id="notification"></div>
+
+<!-- ===== LOADING ===== -->
+<div id="loading-overlay">
+  <div class="loader"></div>
+  <div id="loading-text">剧情加载中...</div>
+</div>
+
+<!-- ===== TITLE SCREEN ===== -->
+<div id="title-screen" class="screen active">
+  <div class="title-main">韩娱嫂子模拟器</div>
+  <div class="title-deco"></div>
+  <div class="title-sub">BTS 防弹少年团定向版</div>
+  <button class="title-start-btn" onclick="showCreateScreen()">开始游戏</button>
+  <div class="title-footer">本游戏为虚构创作，与现实艺人无关</div>
+</div>
+
+<!-- ===== CREATE SCREEN ===== -->
+<div id="create-screen" class="screen">
+  <div class="create-header">
+    <h2>✨ 角色创建</h2>
+    <p>韩娱嫂子模拟器 · BTS 防弹少年团定向版</p>
+  </div>
+  <div class="create-body">
+    <div class="field">
+      <label>玩家姓名</label>
+      <input type="text" id="player-name" placeholder="输入你的名字" maxlength="20">
+    </div>
+    <div class="field">
+      <label>年龄</label>
+      <select id="player-age">
+        <option value="18">18岁</option>
+        <option value="19">19岁</option>
+        <option value="20" selected>20岁</option>
+        <option value="21">21岁</option>
+        <option value="22">22岁</option>
+        <option value="23">23岁</option>
+        <option value="24">24岁</option>
+        <option value="25">25岁</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>身份起源</label>
+      <div class="identity-grid">
+        <label class="identity-card">
+          <input type="radio" name="identity" value="A">
+          <span class="id-letter">A</span>
+          <span class="id-title">留学生</span>
+          <span class="id-desc">在首尔读书的普通留学生</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="B">
+          <span class="id-letter">B</span>
+          <span class="id-title">ARMY粉丝</span>
+          <span class="id-desc">默默关注BTS的老粉</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="C">
+          <span class="id-letter">C</span>
+          <span class="id-title">娱乐公司实习生</span>
+          <span class="id-desc">经纪公司、宣传组、内容组实习</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="D">
+          <span class="id-letter">D</span>
+          <span class="id-title">音乐节目工作人员</span>
+          <span class="id-desc">打歌节目、颁奖礼工作人员</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="E">
+          <span class="id-letter">E</span>
+          <span class="id-title">妆造师/发型助理</span>
+          <span class="id-desc">舞台妆造、杂志拍摄</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="F">
+          <span class="id-letter">F</span>
+          <span class="id-title">翻译/海外商务助理</span>
+          <span class="id-desc">采访翻译、海外粉丝沟通</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="G">
+          <span class="id-letter">G</span>
+          <span class="id-title">便利店/咖啡店兼职</span>
+          <span class="id-desc">普通打工族，生活感最强</span>
+        </label>
+        <label class="identity-card">
+          <input type="radio" name="identity" value="H">
+          <span class="id-letter">H</span>
+          <span class="id-title">自定义身份</span>
+          <span class="id-desc">自行设定初遇契机</span>
+        </label>
+      </div>
+    </div>
+    <div class="field">
+      <label>选择攻略男主（7选1）</label>
+      <div class="member-grid" id="member-grid"></div>
+    </div>
+    <div class="field">
+      <label>追星程度</label>
+      <select id="fan-level">
+        <option value="1">① ARMY老粉 - 了解组合历史与粉圈规则</option>
+        <option value="2" selected>② 普通韩娱瓜众</option>
+        <option value="3">③ 纯路人，无感</option>
+        <option value="4">④ 曾经脱粉，重新遇见心情复杂</option>
+        <option value="5">⑤ 只喜欢某位成员，身份敏感</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>剧情节奏</label>
+      <select id="story-pace">
+        <option value="1" selected>① 慢热现实向 - 感情推进缓慢，重细节拉扯</option>
+        <option value="2">② 标准韩剧向 - 甜虐均衡</option>
+        <option value="3">③ 高压舆论向 - 危机较多</option>
+        <option value="4">④ 日常治愈向 - 甜度较高</option>
+      </select>
+    </div>
+    <button class="btn-confirm" onclick="confirmCreate()">确定进入剧情</button>
+  </div>
+</div>
+
+<!-- ===== MAIN GAME SCREEN ===== -->
+<div id="game-screen" class="screen">
+  <div id="top-bar">
+    <span id="week-info">第 1 周</span>
+    <div id="attr-chips"></div>
+    <div id="top-menu">
+      <button class="top-btn" onclick="openSettings()">⚙️</button>
+      <button class="top-btn" onclick="openSaveLoad('save')">💾</button>
+      <button class="top-btn" onclick="openSaveLoad('load')">📂</button>
+    </div>
+  </div>
+  <div id="game-scene">
+    <div id="scene-bg"></div>
+    <div id="options-area">
+      <div class="options-title">— 请选择你的行动 —</div>
+      <div id="options-container"></div>
+    </div>
+  </div>
+  <div id="npc-area" style="display:none">
+    <div class="npc-panel" id="npc-panel"></div>
+    <div class="npc-detail" id="npc-detail"></div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS OVERLAY ===== -->
+<div class="settings-overlay" id="settings-overlay">
+  <div class="settings-box">
+    <h3>⚙️ 游戏设置 <button class="close-x" onclick="closeSettings()">×</button></h3>
+    <div class="setting-item">
+      <div>
+        <div>AI 增强模式</div>
+        <div class="setting-desc">开启后，关键剧情调用AI生成更丰富对话内容</div>
+      </div>
+      <div class="toggle" id="ai-toggle" onclick="toggleAI()"></div>
+    </div>
+    <div id="ai-settings" style="display:none">
+      <div class="field" style="margin-top:12px">
+        <label>API 地址</label>
+        <input type="text" id="api-url" class="setting-input" placeholder="https://api.openai.com/v1/chat/completions">
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input type="password" id="api-key" class="setting-input" placeholder="sk-...">
+      </div>
+      <div class="field">
+        <label>模型</label>
+        <input type="text" id="api-model" class="setting-input" value="gpt-4o-mini" placeholder="gpt-4o-mini">
+      </div>
+      <button class="save-api-btn" onclick="saveAISettings()">保存 API 设置</button>
+    </div>
+    <div class="setting-item" style="margin-top:12px">
+      <div>
+        <div>文字大小</div>
+      </div>
+      <select id="font-size-sel" onchange="changeFontSize()">
+        <option value="13">小</option>
+        <option value="14" selected>中</option>
+        <option value="15">大</option>
+        <option value="16">特大</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SAVE/LOAD OVERLAY ===== -->
+<div class="sl-overlay" id="sl-overlay">
+  <div class="sl-box">
+    <h3><span id="sl-title">💾 存档</span> <button class="close-x" onclick="closeSaveLoad()">×</button></h3>
+    <div class="sl-tabs">
+      <button class="sl-tab active" onclick="switchSLTab('save')">存档</button>
+      <button class="sl-tab" onclick="switchSLTab('load')">读档</button>
+    </div>
+    <div id="sl-list"></div>
+    <div class="sl-btns" style="margin-top:12px">
+      <button class="sl-btn export" onclick="exportSave()">📤 导出</button>
+      <button class="sl-btn import" onclick="document.getElementById('import-file').click()">📥 导入</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importSave(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ===== ENDING SCREEN ===== -->
+<div id="ending-screen" class="screen">
+  <div class="ending-type" id="ending-type"></div>
+  <div class="ending-title" id="ending-title"></div>
+  <div class="ending-text" id="ending-text"></div>
+  <div class="ending-btns">
+    <button class="ending-btn restart" onclick="restartGame()">🔄 重新开始</button>
+    <button class="ending-btn menu" onclick="goToMenu()">🏠 返回主菜单</button>
+  </div>
+</div>
+
+<script>
+// ============ CONSTANTS ============
+const MEMBERS = [
+  {id:'RM',cn:'金南俊',en:'RM',title:'理性领袖型',img:'https://www.coze.cn/s/95WZxaq28Yo/',
+   desc:'队长感 / 高智性 / 温柔克制 / 精神共鸣',
+   public:'镜头前沉稳有分寸，善于用理性处理情绪。创作时专注投入，私下却会被细小情绪牵动。',
+   private:'习惯先把情绪翻译成理性。他喜欢聊书、展览、音乐，也会认真听你讲普通人的烦恼。越在意，越会提醒你不要把这段关系想得太浪漫。',
+   taboo:['不喜欢情绪化逼问','害怕你为他放弃自我成长','很难在舆论压力下冲动公开'],
+   scene:['美术馆闭馆前的偶遇','采访翻译后他记住你的表达习惯','汉江边讨论普通生活是否可能']
+  },
+  {id:'Jin',cn:'金硕珍',en:'Jin',title:'年上治愈型',img:'https://www.coze.cn/s/_keSDMPycdI/',
+   desc:'年上感 / 幽默温柔 / 生活稳定 / 保护欲含蓄',
+   public:'舞台上的帅气前辈，综艺里幽默满分，用玩笑缓和一切尴尬。看似好接近，真正进入他的私人领域却很难。',
+   private:'擅长把认真藏在轻松语气里。会照顾你的吃饭、睡眠和情绪，却不希望你因此失去自己。他比想象中清楚"被喜欢"和"被消费"的区别。',
+   taboo:['不喜欢你把辛苦全部藏起来','讨厌被过度解读私生活','不愿用浪漫承诺替代现实安排'],
+   scene:['深夜便利店他递给你热食','综艺后台他用玩笑替你解围','他装作随意发来"吃饭了吗"']
+  },
+  {id:'SUGA',cn:'闵玧其',en:'SUGA',title:'冷感深情型',img:'https://www.coze.cn/s/9d0WmvbDkHo/',
+   desc:'寡言 / 音乐人 / 慢热 / 深夜陪伴',
+   public:'舞台锋利锐利，歌词里藏着灵魂。录音室里他是完美主义者，生活中他话不多，但关键时刻比任何人都可靠。',
+   private:'不擅长热闹表达，情绪常常落在沉默和短讯里。他的喜欢不是高调宣告，而是把你纳入他很少开放的日常。你需要学会分辨他的冷淡和他的保护。',
+   taboo:['不喜欢高频试探','讨厌被迫公开情绪','不接受你为它放弃现实生活'],
+   scene:['录音室门外一杯没署名的咖啡','他让你听一段未公开的编曲','凌晨三点的短消息：还没睡？']
+  },
+  {id:'jhope',cn:'郑号锡',en:'j-hope',title:'暖光反差型',img:'https://www.coze.cn/s/EJKqxsGLv8g/',
+   desc:'明亮 / 舞者 / 情绪支撑 / 私下敏感',
+   public:'舞台上永远发光，练习室里最认真的那个人。他照亮身边每一个人，却不代表他没有疲惫和压力。',
+   private:'他习惯把积极留给镜头。当他喜欢你时，会用细节确认你是否安全、是否开心。他的温柔带着秩序感，也带着不轻易暴露的脆弱。',
+   taboo:['不喜欢负能量勒索','害怕把你拖进高压日程','不愿别人把他的开朗当成理所当然'],
+   scene:['练习室镜子前他教你数拍','机场人潮里他下意识确认你有没有被挤到','粉丝发现他最近总提到"光"和"回家的方向"']
+  },
+  {id:'Jimin',cn:'朴智旻',en:'Jimin',title:'温柔拉扯型',img:'https://www.coze.cn/s/-QG0Adk1ASs/',
+   desc:'细腻 / 氛围感 / 易共情 / 甜虐感强',
+   public:'舞台上魅力四射，待人温柔细腻。他很会照顾别人的感受，也因此常常忽略自己的边界。',
+   private:'靠近时温柔得让人心软，退后时又让你摸不清距离。他对关系中的情绪变化非常敏感，害怕自己给不了稳定，却又忍不住想靠近。暧昧像灯光下的影子，漂亮，也危险。',
+   taboo:['不喜欢被故意冷落试探','害怕自己成为你情绪崩溃的唯一支点','在舆论前容易先选择保护你而后退'],
+   scene:['待机室外他轻声问你是不是不舒服','雨夜共撑一把伞却谁都不敢多说','他在直播前看到你发来的消息，笑意停了一秒']
+  },
+  {id:'V',cn:'金泰亨',en:'V',title:'艺术灵魂型',img:'https://www.coze.cn/s/_n7KzqrAuao/',
+   desc:'浪漫疏离 / 直觉派 / 反差感 / 镜头感强',
+   public:'舞台上下完全是两个人。镜头里他是神秘王子，私下却像个大男孩。偶尔疏离，不是冷漠，是习惯把真实情绪藏进自己的节奏。',
+   private:'看世界的方式像镜头，常常先记住颜色、气味和瞬间。喜欢你时会给出很独特的信号，像照片、音乐、短句和突然的凝视。越靠近他，你越会发现浪漫背后也有孤独。',
+   taboo:['不喜欢被控制节奏','讨厌被偶像滤镜简化','关系被外界命名时会本能抗拒'],
+   scene:['摄影展角落里的沉默对视','他给你看一张没有发出的照片','冬夜街头听同一首老歌']
+  },
+  {id:'JK',cn:'田柾国',en:'Jung Kook',title:'年下直球型',img:'https://www.coze.cn/s/EbWlz1ATOoc/',
+   desc:'年下感 / 直球 / 胜负欲 / 私下依赖',
+   public:'舞台上锋利耀眼，是组合里最年轻的忙内。练习室里最拼命的那个，直播里最真实的那个。',
+   private:'私下有意外笨拙和坦率的一面。喜欢会变得明显，但不一定懂得如何把喜欢放进安全边界。他害怕你只喜欢那个无所不能的舞台形象。',
+   taboo:['不喜欢被当成小孩','不喜欢你用别人试探他','冲动行为可能让保密度快速下降'],
+   scene:['深夜练习室他反复练到手心发红','直播后突然给你发语音','机场人潮里他下意识替你挡了一下']
+  }
+];
+
+const NPC_TEMPLATES = [
+  {type:'闺蜜室友',name:'小夏',desc:'同住的留学生室友，善良但话多，担心你又忍不住八卦'},
+  {type:'ARMY搭子',name:'阿盐',desc:'同担站姐，信息灵通，有时会过度关心'},
+  {type:'青梅竹马',name:'宇轩',desc:'从国内来的朋友，在首尔工作，稳定温暖却也有边界'},
+  {type:'妈妈',name:'妈妈',desc:'牵挂你的安全，不理解韩娱圈的复杂性'},
+  {type:'爸爸',name:'爸爸',desc:'沉默但关心你，重要时刻会给出建议'},
+  {type:'经纪人',name:'崔室长',desc:'男主经纪人，高警觉，保护艺人事业优先'},
+  {type:'圈内女艺人',name:'林艺珍',desc:'同公司师妹，甜美可爱，营业需要偶尔与男主合作'},
+  {type:'粉圈关键人物',name:'星星站姐',desc:'大粉，信息敏锐，有自己的立场'}
+];
+
+const IDENTITIES = {
+  A:{title:'留学生',desc:'在首尔读书，与娱乐圈无关。经济压力大，签证学业是剧情压力源。',money:[800,2000]},
+  B:{title:'ARMY粉丝',desc:'默默关注BTS很久，了解组合历史与粉圈规则。身份敏感，一旦曝光会被放大审判。',money:[1000,3000]},
+  C:{title:'娱乐公司实习生',desc:'在经纪公司实习，接触机会多，能看见男主真实状态。职场禁忌是高压风险。',money:[1500,3000]},
+  D:{title:'音乐节目工作人员',desc:'打歌节目工作人员，接触韩娱现场生态。项目结束易断联，职场流言风险高。',money:[2000,4000]},
+  E:{title:'妆造师/发型助理',desc:'参与舞台妆造、杂志拍摄，专业边界强，暧昧可能被认定为失职。',money:[2500,5000]},
+  F:{title:'翻译/海外商务助理',desc:'采访翻译、海外粉丝沟通、品牌活动，能进入男主工作半径。',money:[2000,4000]},
+  G:{title:'便利店兼职生',desc:'普通打工族，为生计奔波。初遇自然，阶层落差明显。',money:[800,1500]},
+  H:{title:'自定义',desc:'自行设定初遇契机。',money:[1000,3000]}
+};
+
+const EVENT_TYPES = ['日常','感情推进','韩娱工作','粉圈舆论','公司干预','经济学业','圈内大瓜','危机'];
+
+// ============ GAME STATE ============
+let G = {};
+let currentMember = null;
+let currentSaveSlot = null;
+let aiEnabled = false;
+let aiSettings = {url:'',key:'',model:'gpt-4o-mini'};
+let currentPhase = 'title'; // title, create, playing, ending
+let slMode = 'save';
+let selectedMemberId = null;
+let npcDetail = null;
+
+// ============ CORE FUNCTIONS ============
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showCreateScreen(){showScreen('create-screen');renderMemberGrid()}
+function renderMemberGrid(){
+  let html='';MEMBERS.forEach(m=>{html+=`<label class="member-card" onclick="selectMember('${m.id}')">
+    <input type="radio" name="member" value="${m.id}">
+    <img class="member-avatar" src="${m.img}" alt="${m.cn}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%231E1A2E%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%238B5CF6%22 font-size=%2230%22>${m.cn[0]}</text></svg>'">
+    <div class="member-name">${m.cn}</div>
+    <div class="member-eng">${m.en}</div>
+  </label>`});document.getElementById('member-grid').innerHTML=html
+}
+function selectMember(id){selectedMemberId=id;document.querySelectorAll('.member-card').forEach(c=>c.classList.remove('selected'));event.currentTarget.classList.add('selected')}
+function confirmCreate(){
+  const name=document.getElementById('player-name').value.trim();
+  if(!name){notify('请输入你的名字！','bad');return}
+  const age=document.getElementById('player-age').value;
+  const identityEl=document.querySelector('input[name="identity"]:checked');
+  if(!identityEl){notify('请选择身份起源！','bad');return}
+  if(!selectedMemberId){notify('请选择攻略男主！','bad');return}
+  const identity=identityEl.value;
+  const fanLevel=document.getElementById('fan-level').value;
+  const storyPace=document.getElementById('story-pace').value;
+  startGame({name,age,identity,fanLevel,storyPace});
+}
+function startGame(cfg){
+  currentMember=MEMBERS.find(m=>m.id===selectedMemberId);
+  const idInfo=IDENTITIES[cfg.identity];
+  const moneyBase=idInfo.money[0]+Math.floor(Math.random()*(idInfo.money[1]-idInfo.money[0]));
+  G={
+    player:{name:cfg.name,age:cfg.age,identity:cfg.identity,identityTitle:idInfo.title,fanLevel:parseInt(cfg.fanLevel),storyPace:parseInt(cfg.storyPace)},
+    member:currentMember,
+    attrs:{affection:8,popularity:0,mood:72,money:moneyBase,privacy:100,companyAlert:18,careerPressure:67},
+    week:1,
+    phase:'stranger',
+    npcs:NPC_TEMPLATES.map(n=>({...n,relation:50})),
+    history:[],
+    gameOver:false,
+    ending:null
+  };
+  currentPhase='playing';
+  showScreen('game-screen');
+  renderTopBar();
+  showCharacterCard();
+}
+function renderTopBar(){
+  const a=G.attrs;
+  let chips=`<div class="attr-chip"><span class="attr-icon">💕</span><span class="attr-val">${a.affection}</span> 好感</div>`;
+  chips+=`<div class="attr-chip"><span class="attr-icon">⭐</span><span class="attr-val">${a.popularity}</span> 人气</div>`;
+  chips+=`<div class="attr-chip ${a.mood<30?'danger':a.mood<50?'warn':''}"><span class="attr-icon">😊</span><span class="attr-val">${a.mood}</span> 心情</div>`;
+  chips+=`<div class="attr-chip ${a.money<500?'danger':''}"><span class="attr-icon">💰</span><span class="attr-val">${a.money}</span> 金钱</div>`;
+  chips+=`<div class="attr-chip ${a.privacy<30?'danger':a.privacy<60?'warn':''}"><span class="attr-icon">🤫</span><span class="attr-val">${a.privacy}</span> 保密</div>`;
+  chips+=`<div class="attr-chip ${a.companyAlert>70?'danger':a.companyAlert>50?'warn':''}"><span class="attr-icon">🏢</span><span class="attr-val">${a.companyAlert}</span> 警觉</div>`;
+  chips+=`<div class="attr-chip ${a.careerPressure>80?'danger':a.careerPressure>60?'warn':''}"><span class="attr-icon">📊</span><span class="attr-val">${a.careerPressure}</span> 压力</div>`;
+  document.getElementById('attr-chips').innerHTML=chips;
+  document.getElementById('week-info').textContent=`第 ${G.week} 周`;
+}
+function getPhaseName(){
+  const v=G.attrs.affection;
+  if(v<=15)return'陌生人';
+  if(v<=30)return'有印象';
+  if(v<=50)return'产生兴趣';
+  if(v<=65)return'暧昧期';
+  if(v<=80)return'确认关系';
+  if(v<=90)return'热恋期';
+  return'考验期';
+}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+function modAttr(key,delta){
+  G.attrs[key]=(G.attrs[key]||0)+delta;
+  G.attrs[key]=clamp(G.attrs[key],0,100);
+  renderTopBar();
+  checkTriggers();
+}
+function checkTriggers(){
+  const a=G.attrs;
+  let triggered=false;
+  if(a.mood<20&&!G.triggeredMood){G.triggeredMood=true;triggered=true;showMoodCollapse()}
+  else if(a.privacy<30&&!G.triggeredPrivacy){G.triggeredPrivacy=true;triggered=true;showPrivacyCrisis()}
+  else if(a.popularity>60&&!G.triggeredPopularity){G.triggeredPopularity=true;triggered=true;showRecognized()}
+  else if(a.money<500&&!G.triggeredMoney){G.triggeredMoney=true;triggered=true;showMoneyTrouble()}
+  else if(a.companyAlert>80&&!G.triggeredCompany){G.triggeredCompany=true;triggered=true;showCompanyForce()}
+  else if(a.careerPressure>90&&!G.triggeredPressure){G.triggeredPressure=true;triggered=true;showCareerBreak()}
+  if(!triggered)checkEnding();
+}
+function checkEnding(){
+  if(G.week>=12||G.week>=24||G.week>=36||G.attrs.affection>=91){
+    if(G.attrs.affection>=91&&G.week>=8)triggerEnding('SE');
+    else if(G.attrs.affection>=85&&G.attrs.privacy>=60&&G.attrs.companyAlert<=70)triggerEnding('HE');
+    else if(G.attrs.affection>=70&&G.attrs.careerPressure>80)triggerEnding('OE');
+    else if(G.attrs.privacy<20||G.attrs.companyAlert>85)triggerEnding('BE1');
+    else if(G.attrs.mood<30)triggerEnding('BE2');
+  }
+}
+function triggerEnding(type){
+  const endings={
+    HE:{type:'HE · 隐秘而稳定的爱',title:'HE · 幸福结局',text:'你们没有公开，但拥有真实、稳定、彼此尊重的关系。你仍然有自己的生活，他也仍然属于舞台。只是在人群散去后，你们终于不用怀疑彼此的真心。\n\n窗外的首尔夜景亮着无数灯火，你们的故事，只是其中一盏安静燃烧的灯。\n\n— 游戏结束 —'},
+    OE:{type:'OE · 未公开的等待',title:'OE · 开放式结局',text:'他去巡演，你继续生活。你们没有说分手，也没有承诺未来。聊天框停在一句"落地了吗"，像一场没有结束的雨。\n\n你偶尔会听到他的歌，在咖啡店、在街角、在任何一个不经意的瞬间。\n\n— 游戏结束 —'},
+    BE1:{type:'BE · 曝光后的分离',title:'BE · 现实结局',text:'公司发声明否认关系，男主沉默，你成为粉圈攻击中心。你们不是不爱了，而是没有能力保护彼此。\n\n首尔的雨季很长。你搬离了那间出租屋，删掉了所有聊天记录。\n\n— 游戏结束 —'},
+    BE2:{type:'BE · 你选择离开',title:'BE · 主动放手',text:'你删掉聊天记录，搬离首尔，重新开始生活。后来你再听到他的歌，还是会在某一句歌词里停顿一下。\n\n有些人注定是彼此生命里的流星。\n\n— 游戏结束 —'},
+    SE:{type:'SE · 公开恋爱',title:'SE · 特殊结局',text:'公司承认"两人正在互相了解中"。舆论并不温柔，ARMY也并非全员祝福。但你们第一次不用在人群里装作陌生人。\n\n他牵着你的手，站在闪光灯前，那一刻，你们终于可以光明正大地在一起。\n\n— 游戏结束 —'}
+  };
+  const e=endings[type]||endings.HE;
+  G.gameOver=true;G.ending=type;
+  showScreen('ending-screen');
+  document.getElementById('ending-type').textContent=e.type;
+  document.getElementById('ending-title').textContent=e.title;
+  document.getElementById('ending-text').textContent=e.text;
+}
+
+// ============ CHARACTER CARD ============
+function showCharacterCard(){
+  const m=G.member;
+  const pub=m.public||'暂无公开人设信息。';
+  const priv=m.private||'私下性格暂无更多资料。';
+  const taboos=(m.taboo||[]).map(t=>'· '+t).join('\n');
+  const scenes=(m.scene||[]).map(s=>'· '+s).join('\n');
+  const html=`<div class="char-card">
+    <h4>🎭 ${m.cn}（${m.en}） · ${m.title}</h4>
+    <div class="card-row"><span class="card-label">所属组合</span><span class="card-val">BTS 防弹少年团</span></div>
+    <div class="card-row"><span class="card-label">身份定位</span><span class="card-val">${m.desc}</span></div>
+    <div class="card-section">
+      <h5>【公开人设】</h5>
+      <p>${pub}</p>
+    </div>
+    <div class="card-section">
+      <h5>【私下性格】</h5>
+      <p>${priv}</p>
+    </div>
+    <div class="card-section">
+      <h5>【恋爱雷区】</h5>
+      <p style="color:var(--danger)">${taboos||'暂无信息'}</p>
+    </div>
+    <div class="card-section">
+      <h5>【适合剧情场景】</h5>
+      <p style="color:var(--text-dim)">${scenes||'暂无信息'}</p>
+    </div>
+  </div>`;
+  renderScene(html);
+  renderEntryOptions();
+}
+
+// ============ ENTRY OPTIONS (Week 1 template) ============
+function renderEntryOptions(){
+  const scene=document.getElementById('scene-bg');
+  const attrHtml=`<div class="scene-info">
+    好感度：${G.attrs.affection} | 人气值：${G.attrs.popularity} | 心情值：${G.attrs.mood} | 金钱：${G.attrs.money} | 恋情保密度：${G.attrs.privacy} | 公司警觉度：${G.attrs.companyAlert} | 事业压力：${G.attrs.careerPressure}
+    <br>第 ${G.week} 周 | 当前场景：首尔汝矣岛电视台后门
+    <br>当前男主：${G.member.cn}（${G.member.en}）
+    <br>当前关系阶段：${getPhaseName()}
+  </div>`;
+  scene.innerHTML=attrHtml+`<div class="narrative">凌晨四点二十七分，首尔的天还没有亮。
+
+你站在电视台后门的风口，手里抱着一袋刚从便利店买来的热咖啡。塑料袋被风吹得轻轻响，远处排队的粉丝裹着羽绒服，小声核对着今天预录的入场号码。
+
+你原本只是来替前辈送资料。
+
+直到那辆黑色保姆车停在你面前。
+
+车门拉开的一瞬间，闪光灯从街对面亮起。
+
+他从车上下来，黑色大衣，鸭舌帽压得很低，口罩遮住大半张脸。你本来应该低头让开，可不知道为什么，他经过你身边时，脚步慢了一拍。
+
+你的资料袋被风吹开，几张纸散落在地。
+
+你蹲下去捡，手指冻得发僵。
+
+一只修长的手先你一步按住了快要滑进水洼里的文件。
+
+他没有看你太久，只是把纸递回来。
+
+"这个，湿了会很麻烦吧。"
+
+他的声音很轻，比舞台上更低，也更真实。
+
+你愣了一下，才反应过来道谢。
+
+"谢谢。"
+
+经纪人从车边看过来，眉头微微皱了一下。
+
+他却已经转身，像刚才什么都没有发生过一样，走进电视台的侧门。
+
+只有你手里的那张纸，还残留着一点不属于你的温度。</div>`;
+  renderOptions([
+    {key:'A',text:'立刻离开，不给自己惹麻烦。',effects:{mood:-5,privacy:2}},
+    {key:'B',text:'小声再说一次谢谢，试图让他听见。',effects:{affection:3,mood:5}},
+    {key:'C',text:'假装镇定，继续完成工作，但偷偷记住他的名字。',effects:{affection:2,popularity:2}},
+    {key:'D',text:'自由行动：由你输入。',effects:{},free:true}
+  ]);
+}
+function renderScene(html){
+  const scene=document.getElementById('scene-bg');
+  scene.innerHTML=html;
+}
+function renderDialogue(speaker,text,img,flip=false){
+  const imgTag=img?`<img class="char-img ${flip?'flip':''}" src="${img}" alt="${speaker}" onerror="this.style.display='none'">`:'';
+  return `<div class="char-display">${flip?'':imgTag}<div></div>${flip?imgTag:''}</div><div class="dialogue-box"><div class="dialogue-speaker">${speaker}</div><div class="dialogue-text">${text}</div></div>`;
+}
+function renderNarrative(text){
+  return `<div class="narrative">${text}</div>`;
+}
+function renderOptions(opts){
+  let html='<div class="options-title">— 请选择你的行动 —</div>';
+  opts.forEach(o=>{
+    html+=`<button class="option-btn" data-key="${o.key}" onclick="handleOption('${o.key}','${encodeURIComponent(o.text)}')" ${o.free?'style="background:var(--bg3);border-color:var(--primary-light)"':''}>${o.text}${o.ai?'<span class="ai-badge">AI</span>':''}</button>`;
+  });
+  document.getElementById('options-container').innerHTML=html;
+}
+function handleOption(key,text){
+  const decoded=decodeURIComponent(text);
+  if(key==='D'&&decoded.includes('自由行动')){
+    const input=prompt('请输入你的行动描述：');
+    if(!input){notify('需要输入行动内容','bad');return}
+    processOption({key:'D',text:input,effects:{mood:2,affection:1}});
+  } else {
+    const opts=window._currentOptions||[];
+    const opt=opts.find(o=>o.key===key);
+    if(opt)processOption(opt);
+  }
+}
+function processOption(opt){
+  // Apply effects
+  if(opt.effects){
+    Object.entries(opt.effects).forEach(([k,v])=>{
+      if(['affection','popularity','mood','money','privacy','companyAlert','careerPressure'].includes(k)){
+        modAttr(k,v);
+      }
+    });
+  }
+  G.history.push({week:G.week,option:opt.text,effects:opt.effects||{}});
+  // Next event
+  nextEvent();
+}
+function nextEvent(){
+  G.week++;
+  checkTriggers();
+  if(G.gameOver)return;
+  // Check if week%4==0 = end of phase checkpoint
+  const eventPool=generateEvent();
+  showEvent(eventPool);
+}
+function generateEvent(){
+  // Simplified event engine - generate based on week, phase, attrs
+  const types=EVENT_TYPES;
+  const type=types[Math.floor(Math.random()*types.length)];
+  const events=getEventByType(type);
+  return events[Math.floor(Math.random()*events.length)];
+}
+function showEvent(event){
+  const scene=document.getElementById('scene-bg');
+  let html=`<div class="scene-info">
+    好感度：${G.attrs.affection} | 人气值：${G.attrs.popularity} | 心情值：${G.attrs.mood} | 金钱：${G.attrs.money} | 恋情保密度：${G.attrs.privacy} | 公司警觉度：${G.attrs.companyAlert} | 事业压力：${G.attrs.careerPressure}
+    <br>第 ${G.week} 周 | 当前场景：${event.location||'首尔某处'}
+    <br>当前男主：${G.member.cn}（${G.member.en}）
+    <br>当前关系阶段：${getPhaseName()}
+  </div>`;
+  if(event.narrative)html+=renderNarrative(event.narrative);
+  if(event.dialogue)html+=renderDialogue(event.dialogue.speaker,event.dialogue.text,G.member.img);
+  renderScene(html);
+  const opts=(event.options||[]).map(o=>({key:o.key,text:o.text,effects:o.effects,ai:o.ai||false}));
+  window._currentOptions=opts;
+  renderOptions(opts);
+}
+
+// ============ EVENT POOLS ============
+function getEventByType(type){
+  const member=G.member.id;
+  const phase=getPhaseName();
+  const all={
+    日常:[
+      {location:'弘大街头',narrative:`第${G.week}周的周末，你在弘大街头闲逛。\n\n首尔的秋天来得很突然，空气里带着一丝凉意。\n\n你路过一家咖啡店时，余光瞥见一个熟悉的身影。\n\n${G.member.cn}（${G.member.en}）正坐在窗边，手里捧着一杯咖啡，似乎在看手机。\n\n他今天穿得很低调，黑色连帽衫，帽子压得很低。但你还是一眼认出了他。\n\n他似乎察觉到了什么，抬起头，正好对上你的视线。\n\n他愣了一下。`,options:[
+        {key:'A',text:'装作没看见，低头快步走过',effects:{mood:-3,privacy:2}},
+        {key:'B',text:'走进咖啡店，假装偶遇打个招呼',effects:{affection:5,mood:5,companyAlert:3}},
+        {key:'C',text:'站在原地犹豫，看他接下来会怎么做',effects:{affection:3,popularity:1}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'便利店',narrative:`便利店的自动门发出"叮"的一声。\n\n你走进去买宵夜，却发现${G.member.cn}（${G.member.en}）正站在冷藏柜前，认真地研究一瓶酸奶的配料表。\n\n他穿着简单的灰色T恤和运动裤，完全没有舞台上的样子。\n\n他注意到你走进来，抬起头，嘴角微微弯了一下。\n\n"……是你。"`,options:[
+        {key:'A',text:'礼貌微笑点头，拿了东西就离开',effects:{mood:3,privacy:3}},
+        {key:'B',text:'问他推荐的酸奶是哪款',effects:{affection:6,mood:6,privacy:-3}},
+        {key:'C',text:'装作不认识，假装看别的货架',effects:{mood:-2}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'汉江公园',narrative:`你下班后去了汉江公园，想吹吹风整理一下思绪。\n\n江边的风很大，很多人骑着自行车经过。\n\n你看见${G.member.cn}（${G.member.en}）坐在远处的长椅上，没有戴帽子，正在看着江面发呆。\n\n身边没有经纪人，也没有其他人。\n\n他看起来……有点孤独。`,options:[
+        {key:'A',text:'走过去坐在旁边，但不主动说话',effects:{affection:5,mood:4}},
+        {key:'B',text:'假装路过，递给他一瓶水',effects:{affection:7,mood:5}},
+        {key:'C',text:'安静地在远处看着他，给他空间',effects:{mood:3,careerPressure:2}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    感情推进:[
+      {location:'待机室走廊',narrative:`你在电视台走廊等电梯，${G.member.cn}（${G.member.en}）从待机室方向走过来。\n\n他看见你，脚步慢了下来。\n\n"……又见面了。"他说，语气里带着一丝意外。\n\n电梯门开着，他站在里面，似乎在等你进来。`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"今天录影顺利吗？"`},options:[
+        {key:'A',text:'笑着点头，走进电梯，不多说话',effects:{mood:4,privacy:3}},
+        {key:'B',text:'问他今天彩排累不累',effects:{affection:6,mood:5}},
+        {key:'C',text:'直接问他：${G.member.cn}xi还记得我吗？',effects:{affection:5,companyAlert:5}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'深夜短信',narrative:`凌晨一点三十七分，你的手机亮了。\n\n是一条来自陌生号码的短信。\n\n"还没睡？"\n\n你看着号码，心跳漏了一拍。\n\n是他。\n\n他不知道从哪里拿到了你的号码。`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"今天在待机室看到你送的咖啡了。谢谢。"`},options:[
+        {key:'A',text:'回复：还没睡，在加班。你怎么也这么晚？',effects:{affection:8,mood:8,privacy:-5}},
+        {key:'B',text:'回复：谢谢，举手之劳而已',effects:{affection:4,mood:4}},
+        {key:'C',text:'假装已经睡着了，没有回复',effects:{mood:-5,affection:-2}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'化妆间',narrative:`你在后台化妆间等朋友补妆。\n\n${G.member.cn}（${G.member.en}）推门进来，看见你时明显愣了一下。\n\n"……这里没有别人吧？"他问，然后轻轻关上了门。\n\n他走到你旁边，在另一张椅子上坐下，保持着一点距离。\n\n"有些话……想跟你说。"`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"我不太确定该怎么说。但是见到你的时候……我会觉得，今天可以撑下去。"`},options:[
+        {key:'A',text:'认真地看着他，说：你不用解释，我都明白',effects:{affection:10,mood:10,careerPressure:-5}},
+        {key:'B',text:'轻轻拍拍他的肩膀',effects:{affection:7,mood:7}},
+        {key:'C',text:'问：是什么让你这么累？',effects:{affection:6,mood:5,companyAlert:3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    韩娱工作:[
+      {location:'录制现场',narrative:`今天是你在电视台实习的第十${G.week}天。\n\n录制现场一切正常，你正忙着整理艺人资料。\n\n突然，制作人喊："停一下！RM的耳返好像有问题！"\n\n你在混乱中看见${G.member.cn}（${G.member.en}）站在舞台中央，表情有一瞬间的紧张。\n\n工作人员都在忙，没有人注意到旁边的你。`,options:[
+        {key:'A',text:'悄悄走过去，帮他调整了一下耳返',effects:{affection:8,companyAlert:5,popularity:3}},
+        {key:'B',text:'帮忙喊其他工作人员过来处理',effects:{mood:5,popularity:2}},
+        {key:'C',text:'安静地站在原地观察，不添乱',effects:{mood:2}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'MV拍摄现场',narrative:`今天是某品牌广告的拍摄日。\n\n你在现场负责一些翻译工作。\n\n${G.member.cn}（${G.member.en}）正在拍摄一个需要情绪投入的镜头，一遍又一遍地重来。\n\n导演终于喊"OK"的时候，他站在原地没有动，表情有些疲惫。\n\n经纪人想上前说些什么，他却摆了摆手。\n\n他转向你的方向，似乎想说什么。`,options:[
+        {key:'A',text:'递上一瓶水，什么都不问',effects:{affection:6,mood:5}},
+        {key:'B',text:'小声说：辛苦了，拍得很好',effects:{affection:8,mood:7}},
+        {key:'C',text:'假装在忙工作，没有特别关注',effects:{mood:1}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    粉圈舆论:[
+      {location:'社交媒体',narrative:`你在刷X的时候，突然看到一条让你心跳加速的帖子。\n\n标题是："有人在 MBC 门口看到 ${G.member.en} 和一个女生说话！！"\n\n帖子下面已经有一百多条评论。\n\n"是我们想多了吧"\n"照片呢？没有图说个锤子"\n"RM最近行程那么多，哪有时间"\n"别乱磕了，小心毒唯冲你"\n\n你点开发帖人的主页，发现是个有三千粉丝的小站姐。`,options:[
+        {key:'A',text:'用小号在评论区否认，说是工作人员',effects:{privacy:5,companyAlert:-3}},
+        {key:'B',text:'立刻退出页面，假装没看见',effects:{mood:-10,privacy:2}},
+        {key:'C',text:'私信发帖人，试图让她删帖',effects:{privacy:8,companyAlert:5}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'签售会现场',narrative:`今天是你去参加BTS签售会的日子。\n\n你抽中了签售资格，本来只是想去见见成员们。\n\n但当你走到${G.member.cn}（${G.member.en}）面前时，他抬起头，看见你的瞬间，表情明显变了。\n\n他快速地看了一眼旁边的经纪人，然后继续微笑。\n\n"今天……也来了啊。"他压低声音说。`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"谢谢你一直支持。"`},options:[
+        {key:'A',text:'礼貌地说：RM fighting！然后离开',effects:{mood:5,privacy:3}},
+        {key:'B',text:'小声说：RM xi最近辛苦了',effects:{affection:6,mood:4,privacy:-2}},
+        {key:'C',text:'只是微笑点头，把信递给他',effects:{affection:3,mood:3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    公司干预:[
+      {location:'公司大楼',narrative:`今天你接到一个电话。\n\n"您好，我是 ${G.member.cn}（${G.member.en}）的经纪人。能约您见一面吗？"\n\n电话那头的声音很客气，但让你心里有些不安。\n\n你们约在了公司附近的一家咖啡厅。\n\n经纪人说："我不是要为难你。只是想确认一下——你和 ${G.member.en} 是什么关系？"`,options:[
+        {key:'A',text:'说：我们只是普通朋友，偶尔见过几次面',effects:{privacy:5,companyAlert:5}},
+        {key:'B',text:'直接问他：请问是公司让您来的吗？',effects:{companyAlert:8,careerPressure:5}},
+        {key:'C',text:'保持沉默，等他先开口',effects:{mood:-5,privacy:3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'练习室',narrative:`你收到${G.member.cn}（${G.member.en}）的短信：\n\n"最近可能会有一段时间联系不上你。不是我不想联系。是公司最近管得比较严。"\n\n"等我。"\n\n"真的只是等我。"`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"我会想办法的。"`},options:[
+        {key:'A',text:'回复：我等你。',effects:{affection:8,mood:5,privacy:3}},
+        {key:'B',text:'回复：你不用解释，我理解',effects:{affection:5,mood:3}},
+        {key:'C',text:'回复：你确定吗？',effects:{mood:-5,affection:-3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    经济学业:[
+      {location:'租屋处',narrative:`房东太太敲门，说这个月的房租要涨价了。\n\n你算了算，银行里的存款已经不太够下个月的开销。\n\n兼职那边也因为最近学业太忙，减少了排班。\n\n手机亮了一下，是 ${G.member.cn}（${G.member.en}）发来的消息：\n\n"这周有空吗？想请你吃饭。"`,options:[
+        {key:'A',text:'接受邀请，但这周先想办法找临时兼职',effects:{mood:3,affection:5,money:200}},
+        {key:'B',text:'婉拒，说最近比较忙在学习',effects:{money:-300,mood:-5}},
+        {key:'C',text:'告诉他实情，说最近经济有点紧张',effects:{affection:8,mood:5,privacy:-8}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'图书馆',narrative:`你在首尔大学图书馆赶期末报告。\n\n桌上堆满了参考书和笔记，手机扔在包里不敢看。\n\n突然，你感觉到有人在你对面坐下了。\n\n抬起头——\n\n${G.member.cn}（${G.member.en}）正托着腮看你，旁边放着一杯热可可。\n\n"偶然路过，"他说，"打扰你学习了吗？"`,options:[
+        {key:'A',text:'说：没有！正好需要休息一下',effects:{affection:7,mood:8}},
+        {key:'B',text:'有点惊讶，问他怎么知道你在这里',effects:{affection:5,privacy:-5}},
+        {key:'C',text:'继续低头学习，等他主动离开',effects:{mood:-3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    圈内大瓜:[
+      {location:'公司休息室',narrative:`你在休息室听到隔壁艺人在打电话。\n\n"……Dispatch 说明天十点发……是 ${G.member.en} 吗？真的假的……"\n\n你的心突然悬了起来。\n\nDispatch 明天十点要发什么？\n\n是不是跟他有关？\n\n你想起这几天 ${G.member.cn}（${G.member.en}）一直没联系你。`,options:[
+        {key:'A',text:'立刻发消息给他，问他是否一切正常',effects:{privacy:-5,affection:5}},
+        {key:'B',text:'假装没听到，静观其变',effects:{mood:-8}},
+        {key:'C',text:'联系经纪人确认情况',effects:{companyAlert:10}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'宿舍楼',narrative:`你收到一个陌生号码的来电。\n\n"喂，请问是 ${G.player?.name||'你'} 吗？"是女声，很陌生。\n\n"我是 ${G.member.en} 的……朋友。我想告诉你一些事情。"\n\n"关于他和公司的事，还有他和你的关系——公司已经知道了。"\n\n"你应该早点做打算。"\n\n对方挂断了电话。`,options:[
+        {key:'A',text:'联系 ${G.member.cn}（${G.member.en}），确认情况',effects:{affection:5,privacy:-8}},
+        {key:'B',text:'打电话给 ${G.player?.name||'你'} 的闺蜜小夏商量',effects:{mood:5,privacy:3}},
+        {key:'C',text:'等待，不主动行动',effects:{mood:-10,companyAlert:10}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ],
+    危机:[
+      {location:'汝矣岛十字路口',narrative:`你下班经过汝矣岛十字路口时，突然被闪光灯闪了一下。\n\n一个戴口罩的男人正在用长焦镜头对着你。\n\n你认出那身打扮——是狗仔。\n\n他似乎不确定你是不是他要找的人，正在翻看相机里的照片。\n\n你听到旁边有人在说："好像是在拍 RM 的那个女生？"`,options:[
+        {key:'A',text:'快速走进人群，戴上帽子离开',effects:{privacy:5,mood:-8}},
+        {key:'B',text:'上前质问，要求删除照片',effects:{privacy:8,mood:-5}},
+        {key:'C',text:'立刻打电话给 ${G.member.cn}（${G.member.en}）',effects:{privacy:-10,affection:5}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'宿舍楼下',narrative:`深夜，你收到 ${G.member.cn}（${G.member.en}）的紧急消息：\n\n"有人拍到你了。我不知道他们会怎么处理这些照片。"\n\n"你今晚最好不要一个人待着。"\n\n"对不起，是我连累了你。"\n\n你能感觉到消息背后的焦急和自责。`,dialogue:{speaker:`${G.member.cn}（${G.member.en}）`,text:`"给我一点时间，我会处理好的。相信我。"`},options:[
+        {key:'A',text:'回复：我不怕，我相信你',effects:{affection:12,mood:8,privacy:-10}},
+        {key:'B',text:'回复：我们暂时不要联系了，对你更好',effects:{affection:-5,mood:-10,privacy:5}},
+        {key:'C',text:'回复：告诉我真实情况，不要瞒我',effects:{affection:8,mood:3}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]},
+      {location:'网络论坛',narrative:`你在学校食堂吃饭的时候，手机震动个不停。\n\n打开一看，是 ${G.member.cn}（${G.member.en}）站姐群在疯狂刷屏。\n\n"重大新闻！！！有人拍到 ${G.member.en} 和一个女生深夜一起回家！！！"\n\n配图是一张模糊的照片，只能看清两个人的轮廓。\n\n其中一个……很像你。`,options:[
+        {key:'A',text:'立刻注销所有社交账号',effects:{privacy:10,mood:-15}},
+        {key:'B',text:'联系 ${G.member.cn}（${G.member.en}）确认',effects:{affection:5,privacy:-15}},
+        {key:'C',text:'找 ${G.player?.npcs?.[0]?.name||'闺蜜'} 小夏商量对策',effects:{mood:5}},
+        {key:'D',text:'自由行动',effects:{}}
+      ]}
+    ]
+  };
+  return all[type]||all['日常'];
+}
+
+// ============ SPECIAL TRIGGER EVENTS ============
+function showMoodCollapse(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 情绪崩溃</div>`+renderNarrative(`你在出租屋里突然哭出来。
+
+连日的压力、学业、感情、舆论——所有的东西在这一刻全部压了下来。
+
+手机里 ${G.member.cn}（${G.member.en}）的消息停在三天前。你不知道他是不是因为公司的事情在忙，还是只是……不想再联系你了。
+
+眼泪模糊了屏幕。
+
+你开始怀疑自己是不是真的只是他人生里的一个风险。
+
+门铃响了。
+
+是室友小夏。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'打开门，把所有事情告诉她',effects:{mood:15,privacy:-5}},
+    {key:'B',text:'假装没事，说只是在看一部很虐的剧',effects:{mood:5}},
+    {key:'C',text:'关掉手机，一个人待着',effects:{mood:-10,affection:-3}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+function showPrivacyCrisis(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 媒体曝光危机</div>`+renderNarrative(`韩网匿名爆料帖已经发出去了。
+
+标题很直接："某顶流男爱豆和一名女生的亲密照流出？"
+
+帖子下面已经有了上千条评论。有人在分析照片里的衣服，有人在猜测女生的身份，有人已经开始人肉搜索。
+
+公司那边还没有回应。
+
+${G.member.cn}（${G.member.en}）也没有联系你。
+
+你站在窗边，看着楼下似乎多了几个陌生人在徘徊。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'联系 ${G.member.cn}（${G.member.en}），必须确认他的态度',effects:{affection:8,privacy:-15}},
+    {key:'B',text:'等待公司声明，不要自己出面',effects:{privacy:5,companyAlert:10}},
+    {key:'C',text:'联系青梅竹马宇轩，看看有没有退路',effects:{mood:5,privacy:5}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+function showRecognized(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 被粉丝认出</div>`+renderNarrative(`你在咖啡店排队的时候，前面两个女生一直盯着你看。
+
+你听到她们在小声说："你看那个背影，是不是有点像……"\n"真的诶！她是不是就是网上说的那个女生？"\n\n她们掏出手机，似乎在拍照。\n\n你感觉到无数目光正在聚集过来。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'立刻戴上帽子离开，不要引起更多注意',effects:{privacy:8,mood:-8}},
+    {key:'B',text:'转身面对她们，否认一切',effects:{privacy:5,mood:-5}},
+    {key:'C',text:'装作若无其事，假装在打电话',effects:{privacy:3}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+function showMoneyTrouble(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 经济困难</div>`+renderNarrative(`房东把催款单塞进了门缝。
+
+你的银行余额已经不足 500 块了。下个月的房租、生活费、还有还没交的学费——这些数字压得你喘不过气。
+
+兼职那边因为最近请了太多假被辞退了。
+
+${G.member.cn}（${G.member.en}）之前说想请你吃饭，你说在忙学业。
+
+可你现在满脑子都是房租的事情。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'尝试找新的兼职，哪怕再累',effects:{money:300,mood:-5,time:1}},
+    {key:'B',text:'联系爸妈，请求经济支援',effects:{money:500,mood:5}},
+    {key:'C',text:'主动联系 ${G.member.cn}（${G.member.en}），坦白现状',effects:{money:100,affection:10,privacy:-10}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+function showCompanyForce(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 公司强制干预</div>`+renderNarrative(`${G.member.cn}（${G.member.en}）的经纪人直接找到了你。
+
+"小姐，实话跟你说——公司已经决定让他暂时休息一段时间。"\n\n"原因你应该清楚。"\n\n"我希望你能做一个明智的选择。不要再联系他了。"\n\n经纪人的语气不算恶劣，但每句话都像钉子一样扎在你心里。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'问：我需要知道他的想法，让他自己来跟我说',effects:{affection:8,companyAlert:5}},
+    {key:'B',text:'答应经纪人，暂时不联系',effects:{privacy:10,mood:-15,affection:-5}},
+    {key:'C',text:'反问：请问公司有什么权利干涉私人关系？',effects:{companyAlert:15,careerPressure:10}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+function showCareerBreak(){
+  const html=`<div class="scene-info">⚠️ 触发特殊事件 · 男主事业崩溃</div>`+renderNarrative(`${G.member.cn}（${G.member.en}）在练习室里崩溃了。
+
+这是你第一次看见他这个样子。
+
+他坐在地板上，一句话都不说，经纪人和其他成员都站在门外不敢进来。
+
+看见你进来，他抬起头。\n\n眼眶有点红。\n\n"……你怎么来了？"他问，声音很轻。`);
+  renderScene(html);
+  renderOptions([
+    {key:'A',text:'走过去，什么都不说，只是在他身边坐下',effects:{affection:12,mood:10,careerPressure:-10}},
+    {key:'B',text:'问他：想说说吗？我在听',effects:{affection:10,mood:8}},
+    {key:'C',text:'带他去便利店，买了热饮和饭团',effects:{affection:8,mood:6}},
+    {key:'D',text:'自由行动',effects:{}}
+  ]);
+}
+
+// ============ NPC SYSTEM ============
+function renderNPCs(){
+  if(!G.npcs||G.npcs.length===0)return;
+  const panel=document.getElementById('npc-panel');
+  const detail=document.getElementById('npc-detail');
+  document.getElementById('npc-area').style.display='flex';
+  let phtml='';
+  G.npcs.forEach((n,i)=>{
+    phtml+=`<div class="npc-chip ${npcDetail===i?'active':''}" onclick="toggleNPC(${i})">${n.name} <span style="color:${n.relation>70?'var(--success)':n.relation<30?'var(--danger)':'var(--text-muted)'}">${n.relation}</span></div>`;
+  });
+  panel.innerHTML=phtml;
+  if(npcDetail!==null&&G.npcs[npcDetail]){
+    const n=G.npcs[npcDetail];
+    detail.innerHTML=`<b>${n.name}</b>（${n.type}）<br>关系值：${n.relation}<br>${n.desc}`;
+  }
+}
+function toggleNPC(i){
+  npcDetail=npcDetail===i?null:i;
+  renderNPCs();
+}
+
+// ============ SAVE/LOAD ============
+function getSaveSlots(){
+  let slots=[];
+  for(let i=0;i<3;i++){
+    const d=localStorage.getItem(`bts嫂子_s${i}`);
+    slots.push(d?JSON.parse(d):null);
+  }
+  return slots;
+}
+function saveGame(slot){
+  const data={...G,timestamp:Date.now(),week:G.week,memberName:G.member?.cn||'',playerName:G.player?.name||''};
+  localStorage.setItem(`bts嫂子_s${slot}`,JSON.stringify(data));
+  notify(`已保存到存档位 ${slot+1}`,'good');
+}
+function loadGame(slot){
+  const d=localStorage.getItem(`bts嫂子_s${slot}`);
+  if(!d){notify('该存档位为空','bad');return}
+  G=JSON.parse(d);
+  currentMember=MEMBERS.find(m=>m.cn===G.member?.cn||m.id===G.member?.id)||MEMBERS[0];
+  currentPhase='playing';
+  showScreen('game-screen');
+  renderTopBar();
+  renderNPCs();
+  showCharacterCard();
+  notify('读档成功','good');
+}
+function deleteGame(slot){
+  if(!confirm(`确定要删除存档位 ${slot+1} 吗？`))return;
+  localStorage.removeItem(`bts嫂子_s${slot}`);
+  notify('已删除','bad');
+  renderSLList();
+}
+function exportSave(){
+  const slot=currentSaveSlot||0;
+  const d=localStorage.getItem(`bts嫂子_s${slot}`);
+  if(!d){notify('该存档位为空','bad');return}
+  const blob=new Blob([d],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`bts_嫂子_save_${slot+1}_${Date.now()}.json`;a.click();
+  URL.revokeObjectURL(url);
+  notify('导出成功','good');
+}
+function importSave(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      localStorage.setItem(`bts嫂子_s0`,JSON.stringify(data));
+      notify('导入成功（已保存到存档位1）','good');
+      renderSLList();
+    }catch(err){notify('导入失败：文件格式错误','bad');}
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+function openSaveLoad(mode){
+  slMode=mode;
+  document.getElementById('sl-title').textContent=mode==='save'?'💾 存档':'📂 读档';
+  document.getElementById('sl-overlay').classList.add('active');
+  renderSLList();
+}
+function closeSaveLoad(){document.getElementById('sl-overlay').classList.remove('active')}
+function switchSLTab(mode){
+  slMode=mode;
+  document.getElementById('sl-title').textContent=mode==='save'?'💾 存档':'📂 读档';
+  document.querySelectorAll('.sl-tab').forEach(t=>t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  renderSLList();
+}
+function renderSLList(){
+  const slots=getSaveSlots();
+  let html='';
+  for(let i=0;i<3;i++){
+    const s=slots[i];
+    if(s){
+      const d=new Date(s.timestamp);
+      const timeStr=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+      html+=`<div class="sl-item" onclick="slItemClick(${i})">
+        <div class="sl-top">
+          <span class="sl-title">存档位 ${i+1} — ${s.playerName||'未知'} 攻略 ${s.memberName||'未知'}</span>
+        </div>
+        <div class="sl-meta">第 ${s.week||1} 周 · ${timeStr}</div>
+        <div class="sl-stat">好感度:${s.attrs?.affection||0} | 人气:${s.attrs?.popularity||0} | 心情:${s.attrs?.mood||0} | 金钱:${s.attrs?.money||0} | 保密度:${s.attrs?.privacy||0}</div>
+        <div class="sl-btns">
+          <button class="sl-btn save" onclick="event.stopPropagation();saveGame(${i})">💾 保存</button>
+          <button class="sl-btn load" onclick="event.stopPropagation();loadGame(${i})">📂 读取</button>
+          <button class="sl-btn del" onclick="event.stopPropagation();deleteGame(${i})">🗑 删除</button>
+        </div>
+      </div>`;
+    } else {
+      html+=`<div class="sl-item empty" onclick="slItemClick(${i})">
+        <div class="sl-top"><span class="sl-title">存档位 ${i+1}</span><span style="color:var(--text-muted)">空</span></div>
+        <div class="sl-btns">
+          <button class="sl-btn save" onclick="event.stopPropagation();saveGame(${i})">💾 保存</button>
+        </div>
+      </div>`;
+    }
+  }
+  document.getElementById('sl-list').innerHTML=html;
+}
+function slItemClick(i){currentSaveSlot=i}
+
+// ============ SETTINGS ============
+function openSettings(){
+  document.getElementById('settings-overlay').classList.add('active');
+  loadAISettings();
+}
+function closeSettings(){document.getElementById('settings-overlay').classList.remove('active')}
+function toggleAI(){
+  aiEnabled=!aiEnabled;
+  document.getElementById('ai-toggle').classList.toggle('on',aiEnabled);
+  document.getElementById('ai-settings').style.display=aiEnabled?'block':'none';
+}
+function loadAISettings(){
+  const s=localStorage.getItem('bts嫂子_ai');
+  if(s){const d=JSON.parse(s);aiSettings=d;aiEnabled=d.enabled||false;document.getElementById('ai-toggle').classList.toggle('on',aiEnabled);document.getElementById('ai-settings').style.display=aiEnabled?'block':'none';document.getElementById('api-url').value=d.url||'';document.getElementById('api-key').value=d.key||'';document.getElementById('api-model').value=d.model||'gpt-4o-mini'}
+}
+function saveAISettings(){
+  aiSettings={enabled:aiEnabled,url:document.getElementById('api-url').value,key:document.getElementById('api-key').value,model:document.getElementById('api-model').value||'gpt-4o-mini'};
+  localStorage.setItem('bts嫂子_ai',JSON.stringify(aiSettings));
+  notify('API设置已保存','good');
+}
+function changeFontSize(){
+  const size=document.getElementById('font-size-sel').value;
+  document.documentElement.style.setProperty('--fs',size+'px');
+  localStorage.setItem('bts嫂子_font',size);
+}
+
+// ============ AI ENHANCEMENT ============
+async function callAI(prompt){
+  if(!aiEnabled||!aiSettings.url||!aiSettings.key)return null;
+  try{
+    const resp=await fetch(aiSettings.url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${aiSettings.key}`},
+      body:JSON.stringify({model:aiSettings.model||'gpt-4o-mini',messages:[{role:'user',content:prompt}],max_tokens:500,temperature:0.8})
+    });
+    if(!resp.ok)return null;
+    const data=await resp.json();
+    return data.choices?.[0]?.message?.content||null;
+  }catch(e){return null;}
+}
+
+// ============ NOTIFICATION ============
+function notify(msg,type='info'){
+  const el=document.getElementById('notification');
+  el.textContent=msg;
+  el.className='show '+(type==='bad'?'bad':type==='good'?'good':'');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ============ RESTART / MENU ============
+function restartGame(){
+  G={};currentMember=null;currentPhase='create';npcDetail=null;
+  document.getElementById('player-name').value='';
+  document.querySelectorAll('input[name="identity"]').forEach(i=>i.checked=false);
+  document.querySelectorAll('.member-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.identity-card').forEach(c=>c.classList.remove('selected'));
+  selectedMemberId=null;
+  showScreen('create-screen');
+  renderMemberGrid();
+}
+function goToMenu(){
+  G={};currentMember=null;currentPhase='title';
+  showScreen('title-screen');
+}
+
+// ============ INIT ============
+(function init(){
+  // Load saved font size
+  const fs=localStorage.getItem('bts嫂子_font');
+  if(fs){document.getElementById('font-size-sel').value=fs;document.documentElement.style.setProperty('--fs',fs+'px')}
+  // Identity card selection
+  document.querySelectorAll('.identity-card').forEach(card=>{
+    card.addEventListener('click',function(){
+      document.querySelectorAll('.identity-card').forEach(c=>c.classList.remove('selected'));
+      this.classList.add('selected');
+    });
+  });
+  // Load AI settings silently
+  loadAISettings();
+})();
+</script>
+</body>
+</html>
